@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fraktale – Küstenparadoxon &amp; Koch-Kurve</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--tx:#12202e;--mut:#5b6b7b;--acc:#0a7bd1;--acc2:#e8590c;--line:#d5dde6;--fill:rgba(10,123,209,.15);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131d30;--tx:#e6eef8;--mut:#93a4b8;--acc:#5cc8ff;--acc2:#ffb454;--line:#263650;--fill:rgba(92,200,255,.14);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#131d30;--tx:#e6eef8;--mut:#93a4b8;--acc:#5cc8ff;--acc2:#ffb454;--line:#263650;--fill:rgba(92,200,255,.14);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{text-align:center;padding:56px 20px 28px}
+h1{font-size:clamp(2.2rem,7vw,4rem);margin:0;line-height:1.1;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--mut);max-width:620px;margin:12px auto 0}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px;background:var(--bg);border-bottom:1px solid var(--line)}
+nav a{color:var(--tx);text-decoration:none;padding:5px 12px;border-radius:99px;font-size:.9rem;border:1px solid var(--line)}
+nav a:hover{border-color:var(--acc);color:var(--acc)}
+main{max-width:900px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:22px 0}
+h2{margin:0 0 6px;font-size:1.6rem}
+h2 span{color:var(--acc)}
+p{margin:.6em 0}
+.mut{color:var(--mut);font-size:.92rem}
+canvas{width:100%;display:block;margin:14px 0;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button{font:inherit;font-size:.95rem;cursor:pointer;padding:7px 14px;border-radius:9px;border:1px solid var(--acc);background:transparent;color:var(--acc)}
+button:hover{background:var(--acc);color:var(--bg)}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
+.info{background:var(--bg);border-left:4px solid var(--acc);padding:10px 14px;border-radius:6px;margin:10px 0}
+.big{font-size:1.25rem;font-weight:600;color:var(--acc2)}
+.step{display:none;padding:10px 14px;border-left:4px solid var(--line);margin:8px 0;opacity:.6}
+.step.on{display:block;animation:f .5s}
+.step.cur{border-color:var(--acc2);opacity:1;background:var(--bg)}
+@keyframes f{from{opacity:0;transform:translateY(8px)}}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin-top:8px}
+td,th{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.f{font-size:1.15rem;text-align:center;padding:6px}
+button.on{background:var(--acc);color:var(--bg)}
+footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+<h1>Fraktale</h1>
+<p>Unendlich viel Detail im Kleinen: vom Küstenparadoxon bis zur Kochschen Schneeflocke – Schritt für Schritt zum Selbstausprobieren.</p>
+</header>
+<nav><a href="#kueste">Küstenparadoxon</a><a href="#kurve">Koch-Kurve</a><a href="#flocke">Schneeflocke</a><a href="#laenge">Länge</a><a href="#dim">Dimension</a></nav>
+<main>
+
+<section id="kueste">
+<h2><span>1</span> Das Küstenparadoxon</h2>
+<p>„Wie lang ist die Küste Großbritanniens?“ – Lewis F. Richardson und Benoît Mandelbrot zeigten: Das hängt vom Messstab ab. Je kleiner der Stab, desto mehr Buchten und Zacken werden erfasst, und die gemessene Länge wächst immer weiter.</p>
+<canvas id="cCoast"></canvas>
+<div class="ctl" id="cBtns"></div>
+<div class="info" id="iCoast"></div>
+<p class="mut">Zoom: ein 10-km-Ausschnitt der Küste (Mitte der Karte) – so „sieht“ der Messstab die Küste von nahem.</p>
+<canvas id="cZoom"></canvas>
+<div class="tw" id="tCoast"></div>
+<p class="mut">Modellküste (Karte = 1000 km breit, Auflösung ca. 4 m). Der Messstab wird immer wieder an der Küste „abgeschritten“: Beim 100-km-Stab fallen fast alle Buchten durch das Raster, bei 10 m folgt der Stab jedem Zacken. Bei einer echten Küste gäbe es kein Ende der Verfeinerung – unser Modell hört bei ca. 4 m auf.</p>
+</section>
+
+<section id="kurve">
+<h2><span>2</span> Die Koch-Kurve</h2>
+<p><b>Konstruktion:</b> Teile jede Strecke in drei gleiche Teile. Ersetze das mittlere Drittel durch zwei Seiten eines gleichseitigen Dreiecks (ohne Grundseite). Wiederhole das mit jeder neuen Strecke – unendlich oft.</p>
+<canvas id="cKoch"></canvas>
+<div class="ctl" id="kCtl"></div>
+<div class="info" id="iKoch"></div>
+</section>
+
+<section id="flocke">
+<h2><span>3</span> Die Kochsche Schneeflocke</h2>
+<p>Setzt man die Koch-Kurve auf alle drei Seiten eines gleichseitigen Dreiecks (nach außen), entsteht die Schneeflocke.</p>
+<canvas id="cSnow"></canvas>
+<div class="ctl" id="sCtl"></div>
+<div class="info" id="iSnow"></div>
+<p class="mut">Erstaunlich: Der Umfang wächst über alle Grenzen, die Fläche aber bleibt beschränkt – sie nähert sich 8/5 der Fläche des Startdreiecks.</p>
+</section>
+
+<section id="laenge">
+<h2><span>4</span> Die Länge der Koch-Kurve</h2>
+<p class="mut">Die Startstrecke hat die Länge L = 1. Klicke dich Schritt für Schritt durch.</p>
+<div id="stLen">
+<div class="step"><b>Schritt 1 – Start (n = 0):</b> 1 Strecke der Länge 1. Gesamtlänge = 1.</div>
+<div class="step"><b>Schritt 2 – Was passiert mit dem mittleren Drittel?</b> Es wird <i>entfernt</i> (gestrichelt) und durch zwei neue Strecken ersetzt: die beiden Seiten eines gleichseitigen Dreiecks, dessen Grundseite genau diese Lücke wäre. Die Lücke ist 1/3 lang, also sind alle Seiten des Dreiecks 1/3 lang – jede der beiden neuen Strecken ebenfalls. Zwei Strecken à 1/3 ersetzen also ein Stück der Länge 1/3.<svg viewBox="0 0 600 200" style="width:100%;max-width:560px;display:block;margin:10px auto" font-family="system-ui,sans-serif" font-size="15"><g style="fill:var(--mut)"><text x="8" y="40">Start</text><text x="8" y="170">nachher</text></g><g style="stroke-width:5;stroke-linecap:round"><line x1="120" y1="35" x2="240" y2="35" style="stroke:var(--acc)"/><line x1="240" y1="35" x2="360" y2="35" style="stroke:var(--acc2)"/><line x1="360" y1="35" x2="480" y2="35" style="stroke:var(--acc)"/><line x1="120" y1="165" x2="240" y2="165" style="stroke:var(--acc)"/><line x1="360" y1="165" x2="480" y2="165" style="stroke:var(--acc)"/><polyline points="240,165 300,61 360,165" style="stroke:var(--acc2);fill:none;stroke-linejoin:round"/></g><line x1="240" y1="165" x2="360" y2="165" style="stroke:var(--mut);stroke-width:2;stroke-dasharray:6 6"/><g style="fill:var(--tx);text-anchor:middle"><text x="180" y="60">1/3</text><text x="300" y="60">1/3</text><text x="420" y="60">1/3</text><text x="180" y="190">1/3</text><text x="420" y="190">1/3</text><text x="300" y="190" style="fill:var(--mut)">entfernt</text><text x="250" y="108" style="text-anchor:end">1/3</text><text x="350" y="108" style="text-anchor:start">1/3</text></g></svg><div class="f">vorher: 1/3 + 1/3 + 1/3 = 1 &nbsp;→&nbsp; nachher: 1/3 + 1/3 + 1/3 + 1/3 = <b>4/3</b></div></div>
+<div class="step"><b>Schritt 3 – Ein Konstruktionsschritt:</b> Aus 1 Strecke werden <b>4</b> Strecken, jede nur noch <b>1/3</b> so lang. Die Gesamtlänge wird mit 4 · 1/3 = <b>4/3</b> multipliziert.</div>
+<div class="step"><b>Schritt 4 – Nach n Schritten:</b><div class="f">Anzahl: 4<sup>n</sup> &nbsp;·&nbsp; Länge je Strecke: (1/3)<sup>n</sup></div><div class="f">Gesamtlänge = 4<sup>n</sup> · (1/3)<sup>n</sup> = <b>(4/3)<sup>n</sup></b></div></div>
+<div class="step"><b>Schritt 5 – Zahlen:</b><div class="tw" id="tLen"></div></div>
+<div class="step"><b>Schritt 6 – Grenzwert:</b> Wegen 4/3 &gt; 1 gilt (4/3)<sup>n</sup> → ∞. Die Koch-Kurve hat <span class="big">unendliche Länge</span> – und passt trotzdem in einen endlichen Bereich. Genau wie die Küste beim Küstenparadoxon!</div>
+</div>
+</section>
+
+<section id="dim">
+<h2><span>5</span> Die Dimension der Koch-Kurve</h2>
+<p class="mut">Idee: Wie viele verkleinerte Kopien braucht man, um ein Objekt wieder zusammenzusetzen?</p>
+<canvas id="cDim"></canvas>
+<div id="stDim">
+<div class="step"><b>Linie:</b> Verkleinerung auf 1/3 → <b>3</b> Kopien nötig. 3 = 3<sup>1</sup> → Dimension <b>1</b>.</div>
+<div class="step"><b>Quadrat:</b> Verkleinerung auf 1/3 → <b>9</b> Kopien nötig. 9 = 3<sup>2</sup> → Dimension <b>2</b>.</div>
+<div class="step"><b>Würfel:</b> Verkleinerung auf 1/3 → <b>27</b> Kopien nötig. 27 = 3<sup>3</sup> → Dimension <b>3</b>.</div>
+<div class="step"><b>Regel:</b> Wird mit dem Faktor 1/k verkleinert und braucht man N Kopien, gilt<div class="f">N = k<sup>D</sup> &nbsp;⇒&nbsp; <b>D = log N / log k</b></div></div>
+<div class="step"><b>Koch-Kurve:</b> Auf 1/3 verkleinert sind es <b>4</b> Kopien (siehe Farben). Also k = 3, N = 4:<div class="f">4 = 3<sup>D</sup></div></div>
+<div class="step"><b>Ergebnis:</b><div class="f">D = ln 4 / ln 3 ≈ <span class="big">1,2619</span></div>Die Kurve ist „mehr als eine Linie, aber weniger als eine Fläche“. Die Küste Westbritanniens liegt mit D ≈ 1,25 sehr nah daran – das erklärt das Küstenparadoxon.</div>
+</div>
+</section>
+</main>
+<footer>Fraktale · Küstenparadoxon, Koch-Kurve, Kochsche Schneeflocke</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f=(x,d=3)=>x.toLocaleString('de-DE',{maximumFractionDigits:d});
+const big=v=>v<1e5?f(v,2):v.toExponential(2).replace('e+','·10^').replace('.',',');
+function fit(cv,ratio,maxH){const d=devicePixelRatio||1,w=cv.clientWidth,h=Math.min(w*ratio,maxH||9999);cv.width=w*d;cv.height=h*d;cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return[c,w,h]}
+function poly(c,p,close){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));if(close)c.closePath()}
+const redraws=[];
+
+/* ---- Steps ---- */
+function steps(id,cb){const el=$(id),ss=[...el.children];let i=0;const nav=document.createElement('div');nav.className='ctl';nav.innerHTML='<button>‹ Zurück</button><button>Weiter ›</button><button>↺</button><span class="mut"></span>';el.after(nav);const[b0,b1,b2]=nav.children;
+function show(){ss.forEach((s,k)=>{s.classList.toggle('on',k<=i);s.classList.toggle('cur',k==i)});nav.lastChild.textContent='Schritt '+(i+1)+' / '+ss.length;cb&&cb(i)}
+b0.onclick=()=>{i=Math.max(0,i-1);show()};b1.onclick=()=>{i=Math.min(ss.length-1,i+1);show()};b2.onclick=()=>{i=0;show()};show()}
+
+/* ---- Koch-Geometrie ---- */
+const rot=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
+function seg(A,B,n,t,o){if(!n){o.push(A);return}
+const dx=(B[0]-A[0])/3,dy=(B[1]-A[1])/3,P1=[A[0]+dx,A[1]+dy],P3=[A[0]+2*dx,A[1]+2*dy],[rx,ry]=rot(dx,dy,-Math.PI/3);let P2=[P1[0]+rx,P1[1]+ry];
+if(n==1){const m=[(P1[0]+P3[0])/2,(P1[1]+P3[1])/2];P2=[m[0]+(P2[0]-m[0])*t,m[1]+(P2[1]-m[1])*t];o.push(A,P1,P2,P3);return}
+seg(A,P1,n-1,t,o);seg(P1,P2,n-1,t,o);seg(P2,P3,n-1,t,o);seg(P3,B,n-1,t,o)}
+
+function koch(cv,snow,max,ctlId,onCh){
+let n=0,t=1,raf,timer;
+function draw(){const[c,w,h]=fit(cv,snow?.85:.42,snow?520:null);const o=[];
+if(snow){const R=Math.min(w,h)*.36,cx=w/2,cy=h*.54,V=[[cx,cy-R],[cx+R*.866,cy+R/2],[cx-R*.866,cy+R/2]];for(let k=0;k<3;k++)seg(V[k],V[(k+1)%3],n,t,o)}
+else seg([w*.08,h*.8],[w*.92,h*.8],n,t,o),o.push([w*.92,h*.8]);
+poly(c,o,snow);if(snow){c.fillStyle=css('--fill');c.fill()}
+c.strokeStyle=css('--acc');c.lineWidth=Math.max(.8,3-n*.35);c.lineJoin='round';c.stroke()}
+function go(m){m=Math.max(0,Math.min(max,m));cancelAnimationFrame(raf);const up=m>n;n=m;t=1;if(up){t=0;const s=performance.now();(function L(now){t=Math.min(1,(now-s)/900);draw();if(t<1)raf=requestAnimationFrame(L)})(s)}else draw();lab.textContent='Iteration n = '+n;onCh(n)}
+const ctl=$(ctlId);ctl.innerHTML='<button>‹ Zurück</button><button>Weiter ›</button><button>▶ Auto</button><button>↺</button><b></b>';
+const[bb,bn,ba,br]=ctl.children,lab=ctl.lastChild;
+function stop(){clearInterval(timer);timer=0;ba.textContent='▶ Auto'}
+bb.onclick=()=>{stop();go(n-1)};bn.onclick=()=>{stop();go(n+1)};br.onclick=()=>{stop();go(0)};
+ba.onclick=()=>{if(timer){stop();return}if(n>=max)go(0);ba.textContent='⏸ Pause';timer=setInterval(()=>{if(n>=max)stop();else go(n+1)},1300)};
+redraws.push(()=>{draw()});go(0)}
+
+koch($('#cKoch'),false,6,'#kCtl',n=>{$('#iKoch').innerHTML='<b>Iteration '+n+':</b> '+f(4**n,0)+' Strecken · jede hat die Länge 1/'+f(3**n,0)+' · Gesamtlänge (4/3)<sup>'+n+'</sup> ≈ <b>'+f((4/3)**n)+'</b> · L'});
+koch($('#cSnow'),true,5,'#sCtl',n=>{const A=1+.6*(1-(4/9)**n);$('#iSnow').innerHTML='<b>Iteration '+n+':</b> '+f(3*4**n,0)+' Seiten · Umfang (4/3)<sup>'+n+'</sup> ≈ <b>'+f((4/3)**n)+'</b> · Startumfang · Fläche ≈ <b>'+f(A,4)+'</b> · Startfläche (Grenzwert 1,6 = 8/5)'});
+
+/* ---- Küstenparadoxon ---- */
+const N=262145;let coast=[];
+(function(){let s=11;const r=()=>(s=s*1664525+1013904223>>>0)/4294967296,y=new Float64Array(N);
+for(let st=N-1;st>1;st/=2){const a=.2*Math.pow(st/(N-1),.75);for(let i=st/2;i<N;i+=st)y[i]=(y[i-st/2]+y[i+st/2])/2+(r()-.5)*2*a}
+let m=0;for(const v of y)m=Math.max(m,Math.abs(v));coast=[...y].map((v,i)=>[i/(N-1),v/m*.2])})();
+const SC=[100,10,1,.1,.01];let si=0;
+function measure(s){const L=[coast[0]];let cur=coast[0],i=1;while(i<N){let j=i;while(j<N&&Math.hypot(coast[j][0]-cur[0],coast[j][1]-cur[1])<s)j++;if(j>=N)break;const p=coast[j-1],q=coast[j],dx=q[0]-p[0],dy=q[1]-p[1],ex=p[0]-cur[0],ey=p[1]-cur[1],A=dx*dx+dy*dy,B=2*(ex*dx+ey*dy),C=ex*ex+ey*ey-s*s,u=Math.min(1,Math.max(0,(-B+Math.sqrt(Math.max(0,B*B-4*A*C)))/(2*A)));cur=[p[0]+u*dx,p[1]+u*dy];L.push(cur);i=j}return L}
+const lab=k=>k>=1?f(k,0)+' km':f(k*1000,0)+' m',res=SC.map(k=>(measure(k/1000).length-1)*k);
+const cb=$('#cBtns');cb.innerHTML=SC.map(k=>'<button>'+lab(k)+'</button>').join('')+'<button id="bCoast">▶ Alle nacheinander</button>';
+const bs=[...cb.children];
+function drawCoast(){const s=SC[si]/1000,[c,w,h]=fit($('#cCoast'),.5),P=q=>[q[0]*w,h/2+q[1]*w],L=measure(s);
+poly(c,coast.map(P));c.strokeStyle=css('--mut');c.lineWidth=1.2;c.stroke();
+poly(c,L.map(P));c.strokeStyle=css('--acc2');c.lineWidth=2.5;c.stroke();
+c.fillStyle=css('--acc2');if(L.length<120)L.forEach(q=>{const p=P(q);c.beginPath();c.arc(p[0],p[1],3,0,7);c.fill()});
+const st=L.length-1;bs.forEach((b,i)=>b.classList.toggle('on',i==si));
+$('#iCoast').innerHTML='Messstab: <b>'+lab(SC[si])+'</b> · '+f(st,0)+' Schritte · gemessene Küstenlänge ≈ <span class="big">'+f(st*SC[si],0)+' km</span>';
+$('#tCoast').innerHTML='<table><tr><th>Messstab</th><th>gemessene Länge</th><th>Faktor gegenüber 100 km</th></tr>'+SC.map((k,i)=>'<tr'+(i==si?' style="color:var(--acc2);font-weight:600"':'')+'><td>'+lab(k)+'</td><td>'+f(res[i],0)+' km</td><td>×'+f(res[i]/res[0],2)+'</td></tr>').join('')+'</table>';
+drawZoom(L)}
+function drawZoom(L){const[c,w,h]=fit($('#cZoom'),.6,420),zw=.01,x0=.45,ic=Math.round((x0+zw/2)*(N-1)),hw=Math.ceil(zw*(N-1)/2)+5,yc=coast[ic][1],Z=q=>[(q[0]-x0)/zw*w,h/2+(q[1]-yc)/zw*w];
+poly(c,coast.slice(ic-hw,ic+hw).map(Z));c.strokeStyle=css('--mut');c.lineWidth=1.2;c.stroke();
+const a=L.findIndex(q=>q[0]>x0);let b=L.findIndex(q=>q[0]>x0+zw);if(b<0)b=L.length-1;
+if(a>=0){poly(c,L.slice(Math.max(0,a-1),b+1).map(Z));c.strokeStyle=css('--acc2');c.lineWidth=2;c.stroke()}}
+bs.slice(0,5).forEach((b,i)=>b.onclick=()=>{clearInterval(ct);si=i;drawCoast()});redraws.push(drawCoast);
+let ct;$('#bCoast').onclick=()=>{clearInterval(ct);si=0;drawCoast();ct=setInterval(()=>{if(si>=4)clearInterval(ct);else{si++;drawCoast()}},2200)};
+drawCoast();
+
+/* ---- Länge ---- */
+(function(){let h='<table><tr><th>n</th><th>Strecken 4<sup>n</sup></th><th>Länge je Strecke</th><th>Gesamtlänge (4/3)<sup>n</sup></th></tr>';
+[0,1,2,3,5,10,20,50,100].forEach(n=>{h+='<tr><td>'+n+'</td><td>'+big(4**n)+'</td><td>1/'+big(3**n)+'</td><td><b>'+big((4/3)**n)+'</b></td></tr>'});$('#tLen').innerHTML=h+'</table>'})();
+steps('#stLen');
+
+/* ---- Dimension ---- */
+let dstep=0;const pal=()=>[css('--acc'),css('--acc2'),'#3fb97a','#c24fd1'];
+function drawDim(){const[c,w,h]=fit($('#cDim'),.4,300),p=pal(),i=dstep;
+if(i<=0){for(let k=0;k<3;k++){c.fillStyle=p[k];c.fillRect(w*.1+k*w*.8/3+3,h/2-5,w*.8/3-6,10)}}
+else if(i==1){const s=h*.8/3,x0=w/2-s*1.5,y0=h*.1;for(let r=0;r<3;r++)for(let q=0;q<3;q++){c.fillStyle=p[(r+q)%3];c.fillRect(x0+q*s+2,y0+r*s+2,s-4,s-4)}}
+else if(i<4){const s=h*.62/3,o=s*.5;for(let l=2;l>=0;l--)for(let r=0;r<3;r++)for(let q=0;q<3;q++){c.globalAlpha=.9;c.fillStyle=p[l];c.fillRect(w/2-s*1.5-o+q*s+l*o+2,h*.28+r*s-l*o+2,s-4,s-4)}c.globalAlpha=1}
+else{const o=[];seg([w*.08,h*.8],[w*.92,h*.8],4,1,o);o.push([w*.92,h*.8]);const q=(o.length-1)/4;c.lineWidth=2.5;c.lineJoin='round';for(let k=0;k<4;k++){poly(c,o.slice(k*q,(k+1)*q+1));c.strokeStyle=p[k];c.stroke()}}}
+redraws.push(drawDim);steps('#stDim',i=>{dstep=i;drawDim()});
+
+addEventListener('resize',()=>redraws.forEach(r=>r()));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>redraws.forEach(r=>r()));
+</script>
+</body>
+</html>
