@@ -77,6 +77,16 @@ footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
 <canvas id="cSnow"></canvas>
 <div class="ctl" id="sCtl"></div>
 <div class="info" id="iSnow"></div>
+<p><b>Wie kommt man auf die Fläche?</b> <span class="mut">Wir messen alle Flächen in „Startdreiecken“.</span></p>
+<canvas id="cArea"></canvas>
+<div id="stFl">
+<div class="step"><b>Schritt 1 – Start (n = 0):</b> Das gleichseitige Startdreieck hat die Fläche A<sub>0</sub> = 1.</div>
+<div class="step"><b>Schritt 2 – Iteration 1:</b> Auf jede der <b>3 Seiten</b> wird ein neues, kleineres gleichseitiges Dreieck gesetzt. Seine Seite ist 1/3 so lang wie die alte. Wird die Seitenlänge mit 1/3 multipliziert, wird die <b>Fläche</b> mit (1/3)² = <b>1/9</b> multipliziert. Zuwachs: 3 · 1/9 = 1/3.<div class="f">A<sub>1</sub> = 1 + 1/3 = <b>4/3</b></div></div>
+<div class="step"><b>Schritt 3 – Iteration 2:</b> Die Figur hat jetzt 3 · 4 = <b>12 Seiten</b> (jede alte Seite besteht aus 4 Strecken). Auf jede wird wieder ein Dreieck gesetzt, nun mit 1/9 der Startseite, also mit der Fläche (1/9)² = <b>1/81</b>. Zuwachs: 12 · 1/81 = 4/27.<div class="f">A<sub>2</sub> = 4/3 + 4/27 = <b>40/27</b> ≈ 1,481</div></div>
+<div class="step"><b>Schritt 4 – Das Muster:</b> In Schritt k kommen 3 · 4<sup>k−1</sup> neue Dreiecke dazu, jedes mit der Fläche (1/9)<sup>k</sup>. Der Zuwachs ist<div class="f">3 · 4<sup>k−1</sup> / 9<sup>k</sup> = 1/3 · (4/9)<sup>k−1</sup></div><div class="tw" id="tFl"></div></div>
+<div class="step"><b>Schritt 5 – Alles addieren:</b> Die Zuwächse bilden eine geometrische Reihe mit dem Faktor 4/9:<div class="f">A<sub>n</sub> = 1 + 1/3 + 1/3 · 4/9 + 1/3 · (4/9)² + … + 1/3 · (4/9)<sup>n−1</sup></div><div class="f">A<sub>n</sub> = 1 + 1/3 · (1 − (4/9)<sup>n</sup>) / (1 − 4/9) = <b>1 + 3/5 · (1 − (4/9)<sup>n</sup>)</b></div></div>
+<div class="step"><b>Schritt 6 – Grenzwert:</b> Weil 4/9 &lt; 1 ist, geht (4/9)<sup>n</sup> gegen 0. Also gilt<div class="f">A = 1 + 3/5 = <span class="big">8/5 = 1,6</span></div>Die Fläche bleibt <b>endlich</b>, sie ist nur 1,6-mal so groß wie das Startdreieck.</div>
+</div>
 <p class="mut">Erstaunlich: Der Umfang wächst über alle Grenzen, die Fläche aber bleibt beschränkt – sie nähert sich 8/5 der Fläche des Startdreiecks.</p>
 </section>
 
@@ -145,7 +155,25 @@ bb.onclick=()=>{stop();go(n-1)};bn.onclick=()=>{stop();go(n+1)};br.onclick=()=>{
 ba.onclick=()=>{if(timer){stop();return}if(n>=max)go(0);ba.textContent='⏸ Pause';timer=setInterval(()=>{if(n>=max)stop();else go(n+1)},1300)};
 redraws.push(()=>{draw()});go(0)}
 
-koch($('#cKoch'),false,6,'#kCtl',n=>{$('#iKoch').innerHTML='<b>Iteration '+n+':</b> '+f(4**n,0)+' Strecken · jede hat die Länge 1/'+f(3**n,0)+' · Gesamtlänge (4/3)<sup>'+n+'</sup> ≈ <b>'+f((4/3)**n)+'</b> · L'});
+function kochD(cv,max,ctlId,onCh){
+let p=0,t=1,raf,timer;const PM=max+2,nOf=()=>Math.max(0,p-2),phOf=()=>p>=1&&p<=3?p:0;
+function draw(){const[c,w,h]=fit(cv,.42),n=nOf(),ph=phOf(),A=[w*.08,h*.8],B=[w*.92,h*.8],d=(B[0]-A[0])/3,P1=[A[0]+d,A[1]],P3=[A[0]+2*d,A[1]],[rx,ry]=rot(d,0,-Math.PI/3),T=[P1[0]+rx,P1[1]+ry],ac=css('--acc'),a2=css('--acc2'),mu=css('--mut');
+c.lineJoin='round';c.lineCap='round';
+const L=(p1,p2,col,wd,al,dash)=>{c.globalAlpha=al==null?1:al;c.setLineDash(dash||[]);c.beginPath();c.moveTo(p1[0],p1[1]);c.lineTo(p2[0],p2[1]);c.strokeStyle=col;c.lineWidth=wd;c.stroke();c.globalAlpha=1;c.setLineDash([])},
+lp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],
+tx=(s,x,y,al)=>{c.globalAlpha=al;c.fillStyle=css('--tx');c.font='15px system-ui,sans-serif';c.textAlign='center';c.fillText(s,x,y);c.globalAlpha=1};
+if(ph==1){L(A,P1,ac,4);L(P1,P3,a2,4);L(P3,B,ac,4);[P1,P3].forEach(q=>L([q[0],q[1]-14*t],[q[0],q[1]+14*t],mu,2));[[A,P1],[P1,P3],[P3,B]].forEach(s=>tx('1/3',(s[0][0]+s[1][0])/2,A[1]+24,t))}
+else if(ph==2){L(A,P1,ac,4);L(P3,B,ac,4);L(P1,P3,a2,4);L(P1,lp(P1,T,t),a2,4);L(P3,lp(P3,T,t),a2,4);tx('1/3',(P1[0]+T[0])/2-24,(P1[1]+T[1])/2,t);tx('1/3',(P3[0]+T[0])/2+24,(P3[1]+T[1])/2,t);tx('gleichseitiges Dreieck: alle Seiten 1/3',(P1[0]+P3[0])/2,A[1]+24,t)}
+else if(ph==3){L(A,P1,ac,3);L(P1,T,ac,3);L(T,P3,ac,3);L(P3,B,ac,3);if(t<1)L(P1,P3,a2,4,1-t,[8,6])}
+else{const o=[];seg(A,B,n,t,o);o.push(B);poly(c,o);c.strokeStyle=ac;c.lineWidth=Math.max(.8,3-n*.35);c.stroke()}}
+function go(m){m=Math.max(0,Math.min(PM,m));cancelAnimationFrame(raf);const up=m>p;p=m;t=1;if(up){t=0;const s=performance.now();(function F(now){t=Math.min(1,(now-s)/1000);draw();if(t<1)raf=requestAnimationFrame(F)})(s)}else draw();lab.textContent=['Iteration n = 0','Iteration 1, Schritt 1/3: in Drittel teilen','Iteration 1, Schritt 2/3: Dreieck aufsetzen','Iteration n = 1 (Schritt 3/3: Mittelstück entfernt)'][p]||'Iteration n = '+nOf();onCh(nOf(),phOf())}
+const ctl=$(ctlId);ctl.innerHTML='<button>‹ Zurück</button><button>Weiter ›</button><button>▶ Auto</button><button>↺</button><b></b>';
+const[bb,bn,ba,br]=ctl.children,lab=ctl.lastChild;
+function stop(){clearInterval(timer);timer=0;ba.textContent='▶ Auto'}
+bb.onclick=()=>{stop();go(p-1)};bn.onclick=()=>{stop();go(p+1)};br.onclick=()=>{stop();go(0)};
+ba.onclick=()=>{if(timer){stop();return}if(p>=PM)go(0);ba.textContent='⏸ Pause';timer=setInterval(()=>{if(p>=PM)stop();else go(p+1)},1500)};
+redraws.push(()=>{draw()});go(0)}
+kochD($('#cKoch'),6,'#kCtl',(n,ph)=>{const I=['','Schritt 1/3: Die Strecke wird in <b>3 gleich lange Teile</b> zerlegt, jeder ist 1/3 lang.','Schritt 2/3: Auf dem <b>mittleren Teil</b> wird ein <b>gleichseitiges Dreieck</b> gebaut. Alle seine Seiten sind 1/3 lang.','Schritt 3/3: Das mittlere Teilstück (die Grundseite des Dreiecks) wird <b>entfernt</b>. Übrig bleiben <b>4 Strecken</b>, jede 1/3 lang.'];$('#iKoch').innerHTML=(ph?I[ph]+'<br>':'')+(ph==1||ph==2?'':'<b>Iteration '+n+':</b> '+f(4**n,0)+' Strecken · jede hat die Länge 1/'+f(3**n,0)+' · Gesamtlänge (4/3)<sup>'+n+'</sup> ≈ <b>'+f((4/3)**n)+'</b> · L')});
 koch($('#cSnow'),true,5,'#sCtl',n=>{const A=1+.6*(1-(4/9)**n);$('#iSnow').innerHTML='<b>Iteration '+n+':</b> '+f(3*4**n,0)+' Seiten · Umfang (4/3)<sup>'+n+'</sup> ≈ <b>'+f((4/3)**n)+'</b> · Startumfang · Fläche ≈ <b>'+f(A,4)+'</b> · Startfläche (Grenzwert 1,6 = 8/5)'});
 
 /* ---- Küstenparadoxon ---- */
@@ -178,6 +206,18 @@ drawCoast();
 (function(){let h='<table><tr><th>n</th><th>Strecken 4<sup>n</sup></th><th>Länge je Strecke</th><th>Gesamtlänge (4/3)<sup>n</sup></th></tr>';
 [0,1,2,3,5,10,20,50,100].forEach(n=>{h+='<tr><td>'+n+'</td><td>'+big(4**n)+'</td><td>1/'+big(3**n)+'</td><td><b>'+big((4/3)**n)+'</b></td></tr>'});$('#tLen').innerHTML=h+'</table>'})();
 steps('#stLen');
+(function(){let h='<table><tr><th>Schritt k</th><th>neue Dreiecke 3·4<sup>k−1</sup></th><th>Fläche je Dreieck</th><th>Zuwachs</th><th>Gesamtfläche A<sub>k</sub></th></tr><tr><td>0</td><td>–</td><td>–</td><td>–</td><td><b>1</b></td></tr>';let A=1;for(let k=1;k<=5;k++){const nT=3*4**(k-1),add=nT/9**k;A+=add;h+='<tr><td>'+k+'</td><td>'+f(nT,0)+'</td><td>1/'+f(9**k,0)+'</td><td>'+f(add,4)+'</td><td><b>'+f(A,4)+'</b></td></tr>'}$('#tFl').innerHTML=h+'<tr><td>∞</td><td></td><td></td><td></td><td><b>1,6 = 8/5</b></td></tr></table>'})();
+const AV=[[0,-1],[.866,.5],[-.866,.5]],AL=[],AS=[[0,0,'Startdreieck','A₀ = 1'],[1,1,'3 neue Dreiecke × 1/9 = +1/3','A₁ = 4/3 ≈ 1,333'],[2,1,'12 neue Dreiecke × 1/81 = +4/27','A₂ = 40/27 ≈ 1,481'],[3,1,'48 neue Dreiecke × 1/729 = +16/243','A₃ ≈ 1,547'],[5,0,'Die Zuwächse werden schnell winzig','A = 1 + 1/3 + 4/27 + 16/243 + …'],[5,0,'Grenzwert: A → 8/5 = 1,6','Endliche Fläche, aber der Rand wird unendlich lang']];
+let AST=0,at=1,araf;
+(function(){let sd=[[AV[0],AV[1]],[AV[1],AV[2]],[AV[2],AV[0]]];for(let k=1;k<=5;k++){const tr=[],nx=[];sd.forEach(([a,b])=>{const dx=(b[0]-a[0])/3,dy=(b[1]-a[1])/3,p1=[a[0]+dx,a[1]+dy],p3=[a[0]+2*dx,a[1]+2*dy],r=rot(dx,dy,-Math.PI/3),T=[p1[0]+r[0],p1[1]+r[1]];tr.push([p1,T,p3]);nx.push([a,p1],[p1,T],[T,p3],[p3,b])});AL[k]=tr;sd=nx}})();
+function drawArea(){const[c,w,h]=fit($('#cArea'),.85,520),R=Math.min(w,h)*.34,cx=w/2,cy=h*.56,X=q=>[cx+q[0]*R,cy+q[1]*R],[lv,hl,l1,l2]=AS[AST];
+const tri=(a,b,d,col,al)=>{c.globalAlpha=al;c.beginPath();[a,b,d].forEach((q,i)=>{const p=X(q);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath();c.fillStyle=col;c.fill();c.globalAlpha=1;c.strokeStyle=css('--acc');c.lineWidth=.8;c.stroke()};
+tri(AV[0],AV[1],AV[2],css('--acc'),.35);
+for(let k=1;k<=lv;k++){const cur=hl&&k==lv;AL[k].forEach(([p1,T,p3])=>{const m=[(p1[0]+p3[0])/2,(p1[1]+p3[1])/2],U=cur?[m[0]+(T[0]-m[0])*at,m[1]+(T[1]-m[1])*at]:T;tri(p1,U,p3,cur?css('--acc2'):css('--acc'),cur?.9:.35)})}
+c.fillStyle=css('--tx');c.textAlign='center';c.font='15px system-ui,sans-serif';c.fillText(l1,w/2,24);c.font='600 17px system-ui,sans-serif';c.fillText(l2,w/2,48)}
+function setArea(i){AST=i;cancelAnimationFrame(araf);const s=performance.now();(function F(now){at=Math.min(1,(now-s)/900);drawArea();if(at<1)araf=requestAnimationFrame(F)})(s)}
+redraws.push(drawArea);
+steps('#stFl',setArea);
 
 /* ---- Dimension ---- */
 let dstep=0;const pal=()=>[css('--acc'),css('--acc2'),'#3fb97a','#c24fd1'];
