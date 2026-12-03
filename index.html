@@ -18,7 +18,8 @@ nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;justify-content:center;
 nav a{color:var(--tx);text-decoration:none;padding:5px 12px;border-radius:99px;font-size:.9rem;border:1px solid var(--line)}
 nav a:hover{border-color:var(--acc);color:var(--acc)}
 main{max-width:900px;margin:0 auto;padding:16px}
-section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:22px 0}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:clamp(140px,30vh,320px) 0}
+main>section:first-child{margin-top:22px}main>section:last-child{margin-bottom:60px}
 h2{margin:0 0 6px;font-size:1.6rem}
 h2 span{color:var(--acc)}
 p{margin:.6em 0}
@@ -83,7 +84,7 @@ footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
 <div class="step"><b>Schritt 1 – Start (n = 0):</b> Das gleichseitige Startdreieck hat die Fläche A<sub>0</sub> = 1 und <b>3 Seiten</b>.</div>
 <div class="step"><b>Schritt 2 – Iteration 1:</b> Die Figur aus Iteration 0 hat <b>3 Seiten</b>. Auf jede Seite kommt ein neues, kleineres gleichseitiges Dreieck, also <b>3 neue Dreiecke</b>. Die Seite jedes neuen Dreiecks ist 1/3 so lang wie die alte. Wird die Seitenlänge mit 1/3 multipliziert, wird die <b>Fläche</b> mit (1/3)² = <b>1/9</b> multipliziert. Zuwachs: 3 · 1/9 = 1/3.<div class="f">A<sub>1</sub> = 1 + 1/3 = <b>4/3</b></div>Die neue Figur hat jetzt 3 · 4 = <b>12 Seiten</b>.</div>
 <div class="step"><b>Schritt 3 – Iteration 2:</b> Die Figur aus Iteration 1 hat <b>12 Seiten</b> (aus jeder alten Seite wurden 4 kürzere Seiten). Auf jede Seite kommt ein neues Dreieck, also <b>12 neue Dreiecke</b>. Ihre Seitenlänge ist 1/9 der Startseite, die Fläche je Dreieck also (1/9)² = <b>1/81</b>. Zuwachs: 12 · 1/81 = 4/27.<div class="f">A<sub>2</sub> = 4/3 + 4/27 = <b>40/27</b> ≈ 1,481</div>Die neue Figur hat jetzt 12 · 4 = <b>48 Seiten</b>.</div>
-<div class="step"><b>Schritt 4 – Das Muster:</b> Die Figur aus Iteration n−1 hat <b>3 · 4<sup>n−1</sup> Seiten</b> (nach jeder Iteration 4-mal so viele). Auf jede Seite kommt ein neues Dreieck, also <b>3 · 4<sup>n−1</sup> neue Dreiecke</b> in Iteration n. Jedes hat die Fläche (1/9)<sup>n</sup>. Der Zuwachs in Iteration n ist<div class="f"><span class="fr"><span>3 · 4<sup>n−1</sup></span><span>9<sup>n</sup></span></span> = 3/4 · (4/9)<sup>n</sup></div><div class="tw" id="tFl"></div></div>
+<div class="step"><b>Schritt 4 – Das Muster:</b> Die Figur aus Iteration n−1 hat <b>3 · 4<sup>n−1</sup> Seiten</b> (nach jeder Iteration 4-mal so viele). Auf jede Seite kommt ein neues Dreieck, also <b>3 · 4<sup>n−1</sup> neue Dreiecke</b> in Iteration n (das ist Schritt k = n + 1). Jedes hat die Fläche (1/9)<sup>n</sup>. Der Zuwachs in Iteration n ist<div class="f"><span class="fr"><span>3 · 4<sup>n−1</sup></span><span>9<sup>n</sup></span></span> = 3/4 · (4/9)<sup>n</sup></div><div class="tw" id="tFl"></div></div>
 <div class="step"><b>Schritt 5 – Alles addieren:</b> Die Zuwächse bilden eine geometrische Reihe mit dem Faktor 4/9 (erstes Glied 3/4 · 4/9 = 1/3):<div class="f">A<sub>n</sub> = 1 + 3/4 · 4/9 + 3/4 · (4/9)² + … + 3/4 · (4/9)<sup>n</sup></div><div class="f">A<sub>n</sub> = 1 + 1/3 · <span class="fr"><span>1 − (4/9)<sup>n</sup></span><span>1 − 4/9</span></span> = <b>1 + 3/5 · (1 − (4/9)<sup>n</sup>)</b></div></div>
 <div class="step"><b>Schritt 6 – Grenzwert:</b> Weil 4/9 &lt; 1 ist, geht (4/9)<sup>n</sup> gegen 0. Also gilt<div class="f">A = 1 + 3/5 = <span class="big">8/5 = 1,6</span></div>Die Fläche bleibt <b>endlich</b>, sie ist nur 1,6-mal so groß wie das Startdreieck.</div>
 </div>
